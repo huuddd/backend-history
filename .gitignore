@@ -1,0 +1,5 @@
+Go/server.exe
+Java/target/
+*.class
+.idea/
+.vscode/
