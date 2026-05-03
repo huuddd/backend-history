@@ -1,0 +1,2069 @@
+# .windsurfrules — The Deep Stack Book
+# Một cuốn sách kỹ thuật sống — viết liên tục đến khi hết
+# Cascade đọc và viết không dừng, không hỏi, không tóm tắt ngắn
+
+---
+
+## 🎯 Mục tiêu
+
+Viết một cuốn sách kỹ thuật hoàn chỉnh về **bản chất** của mọi tech stack
+được dùng trong hệ thống phân tán (Java, Go, Kafka, Redis, PostgreSQL, Docker,
+Kubernetes, Nginx, MinIO, Linux kernel...).
+
+Không phải tutorial. Không phải docs. Là **lý do tồn tại** của từng thứ —
+lịch sử, vấn đề nó giải quyết, cơ chế bên trong, và tại sao nó được thiết kế như vậy.
+
+---
+
+## ⚙️ Quy tắc Agent
+
+1. **Viết liên tục** — không dừng, không hỏi, không chờ xác nhận
+2. **Mỗi chương = 1 file Markdown** trong `book/`
+3. **Mỗi chương = 1 branch + 1 commit** theo workflow git chuẩn
+4. **Chiều sâu bắt buộc**: lịch sử → vấn đề → cơ chế → bản chất → ví dụ thực
+5. **Không viết bullet-point tutorial** — viết như sách, có văn phong, có luận điểm
+6. **Đến khi hết token** — ưu tiên độ sâu hơn độ rộng
+
+---
+
+## 🌿 Git Workflow (áp dụng cho mỗi chương)
+
+```bash
+git checkout main
+git checkout -b book/<chapter-id>-<slug>
+
+# ... viết chapter file ...
+
+git add .
+git commit -m "book(<id>): <tên chương>"
+git checkout main
+git merge --no-ff book/<chapter-id>-<slug> -m "merge: book/<chapter-id>-<slug>"
+```
+
+---
+
+## 🗂️ Cấu trúc sách
+
+```
+book/
+├── 00-preface.md
+│
+├── PART-1-FOUNDATIONS/
+│   ├── 01-why-systems-fail.md
+│   ├── 02-linux-kernel-and-processes.md
+│   ├── 03-memory-model.md
+│   ├── 04-io-and-syscalls.md
+│   ├── 05-networking-fundamentals.md
+│
+├── PART-2-JAVA/
+│   ├── 06-java-history-and-philosophy.md
+│   ├── 07-jvm-internals.md
+│   ├── 08-java-memory-model.md
+│   ├── 09-java-concurrency.md
+│   ├── 10-java-project-structure.md
+│   ├── 11-spring-boot-internals.md
+│   ├── 12-spring-webflux-and-reactor.md
+│   ├── 13-java-build-tools.md
+│
+├── PART-3-GO/
+│   ├── 14-go-history-and-philosophy.md
+│   ├── 15-go-runtime-and-scheduler.md
+│   ├── 16-go-memory-model.md
+│   ├── 17-goroutines-and-channels.md
+│   ├── 18-go-project-structure.md
+│   ├── 19-go-standard-library.md
+│
+├── PART-4-MESSAGING/
+│   ├── 20-why-message-queues-exist.md
+│   ├── 21-kafka-history-and-design.md
+│   ├── 22-kafka-internals.md
+│   ├── 23-kafka-producers-and-consumers.md
+│   ├── 24-kafka-streams.md
+│
+├── PART-5-STORAGE/
+│   ├── 25-why-databases-exist.md
+│   ├── 26-postgresql-internals.md
+│   ├── 27-postgresql-mvcc-and-transactions.md
+│   ├── 28-redis-history-and-design.md
+│   ├── 29-redis-data-structures-internals.md
+│   ├── 30-object-storage-and-minio.md
+│
+├── PART-6-INFRASTRUCTURE/
+│   ├── 31-docker-and-containers.md
+│   ├── 32-linux-namespaces-and-cgroups.md
+│   ├── 33-kubernetes-architecture.md
+│   ├── 34-nginx-and-reverse-proxy.md
+│   ├── 35-cdn-fundamentals.md
+│
+└── PART-7-SYNTHESIS/
+    ├── 36-why-distributed-systems-are-hard.md
+    ├── 37-cap-theorem-in-practice.md
+    ├── 38-observability-and-tracing.md
+    └── 39-the-whole-picture.md
+```
+
+---
+
+## 📖 Hướng dẫn viết từng chương
+
+**Mỗi chương PHẢI có đủ các phần sau — theo thứ tự:**
+
+```
+### 1. Bối cảnh lịch sử
+   Vấn đề gì đã tồn tại TRƯỚC KHI công nghệ này ra đời?
+   Ai tạo ra nó, năm nào, tại sao?
+   Những quyết định thiết kế ban đầu là gì?
+
+### 2. Vấn đề cốt lõi nó giải quyết
+   Không phải "dùng để làm gì" — mà là "vấn đề gì buộc nó phải tồn tại"
+   Nếu không có nó, bạn sẽ phải làm gì thay thế?
+
+### 3. Cơ chế hoạt động bên trong
+   Không dừng ở API/surface level
+   Đi đến: thuật toán, data structure, system call, memory layout
+
+### 4. Các quyết định thiết kế và trade-off
+   Tại sao nó chọn cách A mà không chọn cách B?
+   Điều gì được hy sinh để đạt được điều gì?
+
+### 5. Entry point và luồng chạy thực tế
+   Khi bạn gõ lệnh / khởi động chương trình — thực sự điều gì xảy ra?
+   Từng bước một, không bỏ qua.
+
+### 6. Kết nối với các phần khác của hệ thống
+   Nó tương tác với cái gì? Phụ thuộc vào cái gì?
+   Khi nào nó trở thành bottleneck?
+```
+
+---
+
+## 📚 Nội dung chi tiết từng chương
+
+---
+
+### Chapter 00 — Preface
+**Branch:** `book/00-preface`
+**File:** `book/00-preface.md`
+
+Viết lời mở đầu giải thích triết lý của cuốn sách:
+- Tại sao hiểu bản chất quan trọng hơn học cú pháp
+- Sự khác biệt giữa "biết dùng" và "hiểu tại sao"
+- Roadmap đọc sách
+- Câu chuyện: khi một hệ thống sập, người hiểu bản chất fix trong 10 phút,
+  người chỉ biết dùng mất 3 ngày
+
+commit: `book(00): preface — tại sao bản chất quan trọng hơn syntax`
+
+---
+
+### Chapter 01 — Tại sao hệ thống thất bại
+**Branch:** `book/01-why-systems-fail`
+**File:** `book/PART-1-FOUNDATIONS/01-why-systems-fail.md`
+
+Nội dung:
+- Fallacies of Distributed Computing (8 điều người mới tin sai):
+  The network is reliable / Latency is zero / Bandwidth is infinite /
+  The network is secure / Topology doesn't change / There is one administrator /
+  Transport cost is zero / The network is homogeneous
+- Tại sao mỗi fallacy này dẫn đến một class of bugs cụ thể
+- Ví dụ thực: Netflix Chaos Monkey sinh ra từ fallacy nào?
+- Ví dụ thực: Amazon S3 outage 2017 — 1 typo trong runbook → 4 giờ down toàn US-EAST-1
+
+commit: `book(01): why systems fail — fallacies + real outage analysis`
+
+---
+
+### Chapter 02 — Linux Kernel và Processes
+**Branch:** `book/02-linux-kernel`
+**File:** `book/PART-1-FOUNDATIONS/02-linux-kernel-and-processes.md`
+
+Nội dung:
+
+**Lịch sử:**
+- 1991: Linus Torvalds, 21 tuổi, viết kernel cho fun trên Minix
+- Email nổi tiếng: "I'm doing a (free) operating system (just a hobby, won't be big and professional like gnu)"
+- Monolithic kernel vs Microkernel: Tanenbaum-Torvalds debate 1992
+  Torvalds chọn monolithic vì performance, Tanenbaum bảo "wrong" vì reliability
+  → 30 năm sau: Linux chạy 97% internet, Android, cloud — ai đúng?
+
+**Process vs Thread:**
+- Process: isolated memory space, own page table, file descriptors, signal handlers
+- Thread: shared memory space, own stack, own register state
+- Linux không phân biệt process/thread trong kernel — cả hai là `task_struct`
+  Sự khác biệt chỉ là: thread dùng `CLONE_VM | CLONE_FS | CLONE_FILES | CLONE_SIGHAND`
+  khi gọi `clone()` syscall
+
+**Process lifecycle:**
+```
+fork() → copy-on-write pages → exec() → mmap binary → dynamic linker →
+_start() → __libc_start_main() → main() → exit() → wait() by parent
+```
+
+**Context switch:**
+- Hardware: save registers vào kernel stack, load registers từ next task
+- Expensive: L1/L2 cache flush (TLB invalidation) khi switch process
+- Cheap: switch threads cùng process (shared page table → TLB stays warm)
+- Cost: ~1-10 microseconds per context switch
+
+**File descriptors:**
+- Mọi thứ là file: network socket, pipe, disk file, /dev/null, timerfd, eventfd
+- fd = index vào file descriptor table của process
+- Tại sao: uniform API cho I/O — cùng read()/write()/close() cho mọi thứ
+
+**Signals:**
+- SIGKILL: kernel kill ngay, không thể catch — tại sao? Đảm bảo process luôn có thể bị kill
+- SIGTERM: graceful, process có thể catch và cleanup
+- SIGSEGV: segfault — access invalid memory → kernel gửi signal → process terminate
+  Tại sao không exception? Vì C không có exception — signal là mechanism duy nhất
+
+commit: `book(02): linux kernel — process model, context switch, file descriptors, signals`
+
+---
+
+### Chapter 03 — Memory Model
+**Branch:** `book/03-memory-model`
+**File:** `book/PART-1-FOUNDATIONS/03-memory-model.md`
+
+Nội dung:
+
+**Virtual Memory:**
+- Mỗi process có virtual address space 48-bit (x86-64) = 256 TB
+- Physical RAM: thường 8-512 GB
+- MMU (Memory Management Unit) translate virtual → physical qua page table
+- Page = 4KB block (đơn vị nhỏ nhất của memory mapping)
+
+**Memory layout của một process:**
+```
+High address (kernel space — không access được từ userspace)
+Stack       ← grows down: local variables, return addresses, function args
+              Stack overflow = stack chạm heap → SIGSEGV
+[Guard page — 4KB unmapped]
+Heap        ← grows up: malloc/new/make — managed by allocator
+BSS         ← uninitialized global variables (zero-filled by kernel)
+Data        ← initialized global variables
+Text        ← executable code (read-only)
+Low address (0x0 — NULL pointer, unmapped)
+```
+
+**Stack vs Heap:**
+- Stack: LIFO, allocation = 1 assembly instruction (SUB RSP, N), deallocation = 1 instruction
+  Limit: thường 8MB trên Linux → stack overflow khi recursion quá sâu
+- Heap: dynamic size, allocation = syscall (brk/mmap) hoặc reuse từ allocator pool
+  Fragmentation: allocate 100 bytes, free, allocate 200 bytes → không fit → hole
+
+**Copy-on-Write sau fork():**
+- fork() không copy tất cả pages của parent
+- Pages được đánh dấu read-only và shared
+- Khi child write vào 1 page → page fault → kernel copy page đó → child có private copy
+- Tại sao: fork() + exec() (spawn new process) rất phổ biến → tối ưu case này
+
+**malloc() hoạt động thế nào:**
+- glibc malloc: free list per size class (8, 16, 32, 64... bytes)
+- Allocation: tìm free block fit → nếu không có → sbrk()/mmap() xin thêm từ kernel
+- Fragmentation là vấn đề real: server chạy lâu → heap có "holes" → memory leak apparent
+
+**Garbage Collection:**
+- Mark and sweep: mark all reachable objects, sweep unreachable → simple but stop-the-world
+- Generational GC (JVM): young gen (most objects die young) + old gen
+  Minor GC: chỉ collect young gen → fast (~1ms)
+  Major GC: collect old gen → slow (10ms-seconds)
+- Go GC: concurrent tri-color mark-and-sweep → pause <1ms nhưng throughput thấp hơn JVM
+- Trade-off: latency (Go) vs throughput (JVM)
+
+commit: `book(03): memory model — virtual memory, stack/heap, CoW, GC fundamentals`
+
+---
+
+### Chapter 04 — I/O và System Calls
+**Branch:** `book/04-io-syscalls`
+**File:** `book/PART-1-FOUNDATIONS/04-io-and-syscalls.md`
+
+Nội dung:
+
+**System call là gì:**
+- Userspace code không thể trực tiếp access hardware
+- Syscall = trap vào kernel mode, thực hiện privileged operation, return về userspace
+- Cost: ~100ns per syscall (mode switch + potential TLB flush)
+- Tại sao costly: flush registers, switch page table, kernel validation
+
+**Blocking I/O (truyền thống):**
+```
+read(fd, buf, n)
+→ process blocked (sleeping)
+→ kernel waits for data from disk/network
+→ data arrives → kernel copies to buf → process wakes up
+→ return n bytes read
+```
+Vấn đề: 1 thread per connection → 10K connections = 10K threads → memory/context-switch overhead
+
+**Non-blocking I/O:**
+```
+fcntl(fd, F_SETFL, O_NONBLOCK)
+read(fd, buf, n)
+→ data not ready → return EAGAIN immediately (không block)
+→ application phải poll lại sau
+```
+
+**I/O Multiplexing:**
+- `select()`: check N fds → O(N) per call, max 1024 fds
+- `poll()`: không có fd limit nhưng vẫn O(N)
+- `epoll()` (Linux 2.6+): event-driven, O(1) per event, không giới hạn fds
+  epoll_create → epoll_ctl (add/remove fds) → epoll_wait (block until event)
+  Tại sao O(1): kernel maintain ready list, chỉ return fds có event
+
+**io_uring (Linux 5.1+, 2019):**
+- Shared ring buffer giữa kernel và userspace
+- Submit nhiều I/O operations → không cần syscall per operation
+- Kernel process async → notify qua completion queue
+- Tại sao quan trọng: eliminates syscall overhead entirely cho I/O-heavy workloads
+- Được dùng bởi: PostgreSQL 14+, newer async runtimes
+
+**Java NIO và Netty:**
+- Java NIO: wrapper quanh epoll/kqueue
+- Netty: event loop model trên NIO — 1 thread handle 10K connections
+- Spring WebFlux: reactive streams trên Netty → không blocking thread per request
+
+**Go net package:**
+- Go runtime tích hợp epoll (Linux) / kqueue (BSD/Mac) / IOCP (Windows)
+- Goroutine "block" trên I/O nhưng runtime thực sự dùng non-blocking epoll
+- Runtime park goroutine → poll epoll → wake goroutine khi data ready
+- Programmer viết blocking-style code, runtime xử lý async dưới hood
+
+commit: `book(04): io and syscalls — blocking vs nonblocking, epoll, io_uring, java nio, go net`
+
+---
+
+### Chapter 05 — Networking Fundamentals
+**Branch:** `book/05-networking`
+**File:** `book/PART-1-FOUNDATIONS/05-networking-fundamentals.md`
+
+Nội dung:
+
+**TCP là gì thực sự:**
+- Reliable, ordered, connection-oriented byte stream over unreliable IP
+- "Connection" = state machine trong kernel của cả 2 endpoints (không phải physical connection)
+- TCP state: LISTEN → SYN_RCVD → ESTABLISHED → FIN_WAIT → TIME_WAIT → CLOSED
+
+**3-way handshake — tại sao cần 3 bước, không phải 2:**
+```
+Client: SYN (seq=x)          → Server
+Client:                      ← Server: SYN-ACK (seq=y, ack=x+1)
+Client: ACK (ack=y+1)        → Server
+```
+- Tại sao không 2 bước: server cần confirm client nhận được SYN-ACK
+  Nếu chỉ 2 bước: server có thể send data trước khi client ready
+- TIME_WAIT: sau close, client giữ state 2×MSL (4 phút) để absorb delayed packets
+  Vấn đề: port exhaustion với nhiều short-lived connections (ephemeral ports: 32K-60K)
+
+**TCP vs UDP — không phải "reliable vs unreliable":**
+- TCP: flow control (receiver window) + congestion control (CWND) + ordering
+- UDP: raw IP datagrams, no state, no ordering, no retransmit
+- QUIC (HTTP/3): UDP-based nhưng implement reliability + multiplexing ở application layer
+  Tại sao: middlebox ossification — firewalls/NAT handle TCP đặc biệt, QUIC bypass
+
+**HTTP/1.1 vs HTTP/2 vs HTTP/3:**
+- HTTP/1.1: 1 request per connection (keep-alive), head-of-line blocking
+- HTTP/2: multiplexing (multiple streams over 1 TCP connection), header compression (HPACK)
+  Problem: TCP head-of-line blocking (1 lost packet blocks all streams)
+- HTTP/3 (QUIC): multiple streams, each stream independent → no TCP HOL blocking
+
+**Socket buffer và backpressure:**
+- Kernel có send buffer và receive buffer per socket (default 128KB-4MB)
+- Flow control: receiver advertise window size → sender không send more than window
+- Backpressure: nếu receiver không đọc → buffer đầy → sender block → upstream backpressure
+
+**TCP Nagle's algorithm:**
+- Delay small packets, batch them → better throughput nhưng tăng latency
+- Disabled với TCP_NODELAY (dùng trong Kafka, Redis, Nginx upstream)
+- Tại sao: interactive apps (SSH, database query) cần low latency hơn throughput
+
+commit: `book(05): networking — TCP state machine, handshake, HTTP versions, socket buffers, Nagle`
+
+---
+
+### Chapter 06 — Java: Lịch sử và Triết lý
+**Branch:** `book/06-java-history`
+**File:** `book/PART-2-JAVA/06-java-history-and-philosophy.md`
+
+Nội dung:
+
+**1991-1995: Cái chết của C++ trên embedded systems:**
+- James Gosling tại Sun Microsystems — dự án Green Project
+- Mục tiêu: ngôn ngữ cho set-top boxes, điều khiển TV
+- C++ vấn đề: memory management, platform-specific, compile-time errors khó debug
+- Oak → Java → "Write Once, Run Anywhere"
+- 1995: Netscape Navigator 2.0 nhúng Java applet → browser wars → Java nổi tiếng
+
+**Triết lý "Write Once, Run Anywhere":**
+- Bytecode: không compile thẳng ra machine code → compile ra intermediate bytecode
+- JVM: interpret/JIT-compile bytecode → platform-specific machine code
+- Vấn đề thực tế: "Write Once, Debug Everywhere" — platform-specific bugs vẫn xảy ra
+  Khác nhau về: floating point precision, thread scheduling, file path separator, encoding
+
+**Java vs C/C++ — quyết định thiết kế:**
+- No pointer arithmetic: an toàn hơn, không thể đọc arbitrary memory
+- Automatic memory management (GC): programmer không free memory
+  Cost: GC pause, memory overhead (2-3× so với C cho same data)
+- Checked exceptions: compiler bắt buộc handle exceptions
+  Controversy: nhiều developers ghét → Kotlin/Scala bỏ checked exceptions
+- Strong static typing: catch errors at compile time
+- Backwards compatibility: Java 1.0 code vẫn chạy trên Java 21
+  Cost: không thể remove deprecated APIs → language bloat
+
+**Các phiên bản quan trọng:**
+- Java 5 (2004): generics, annotations, autoboxing, enum, enhanced for
+- Java 8 (2014): lambdas, streams, Optional, java.time — thay đổi cách code hoàn toàn
+- Java 9 (2017): module system (Jigsaw) — chia JDK thành modules
+- Java 11 (2018): LTS, HTTP Client, no more Java EE modules
+- Java 17 (2021): LTS, sealed classes, pattern matching preview, ZGC production-ready
+- Java 21 (2023): LTS, virtual threads (Project Loom), pattern matching, record patterns
+
+**Project Loom và Virtual Threads:**
+- Vấn đề: 1 Java thread = 1 OS thread = ~512KB stack → 10K threads = 5GB RAM
+- Virtual threads: nhiều virtual threads multiplexed trên ít OS threads
+- Giống goroutine của Go — Java học Go sau 10+ năm
+- Ý nghĩa: Spring Boot servlet model (blocking) suddenly efficient at scale
+
+commit: `book(06): java history — oak, jvm philosophy, design decisions, version milestones, loom`
+
+---
+
+### Chapter 07 — JVM Internals
+**Branch:** `book/07-jvm-internals`
+**File:** `book/PART-2-JAVA/07-jvm-internals.md`
+
+Nội dung:
+
+**Cấu trúc JVM:**
+```
+┌─────────────────────────────────────────────┐
+│                  JVM Process                 │
+├──────────────┬──────────────────────────────┤
+│  Class Loader│  Runtime Data Areas           │
+│  Subsystem   │  ├── Method Area (MetaSpace)  │
+│              │  ├── Heap                     │
+│              │  ├── JVM Stacks (per thread)  │
+│              │  ├── PC Registers             │
+│              │  └── Native Method Stacks     │
+├──────────────┴──────────────────────────────┤
+│  Execution Engine                            │
+│  ├── Interpreter                             │
+│  ├── JIT Compiler (C1 + C2)                 │
+│  └── Garbage Collector                       │
+└─────────────────────────────────────────────┘
+```
+
+**Class Loading — từ .class file đến memory:**
+1. Loading: đọc .class file từ classpath → binary representation vào Method Area
+2. Linking:
+   - Verification: bytecode hợp lệ? (security check)
+   - Preparation: allocate memory cho static fields, set default values
+   - Resolution: resolve symbolic references → direct references
+3. Initialization: chạy static initializer blocks, set static field values
+
+**ClassLoader hierarchy:**
+- Bootstrap ClassLoader: load core Java classes (rt.jar, java.lang.*) — implemented in C
+- Extension ClassLoader: load java/ext directory
+- Application ClassLoader: load classpath
+- Delegation model: child classloader delegate to parent first → avoid duplicate loading
+- ClassLoader hell: same class loaded by different classloaders = different types (incompatible)
+  Nguyên nhân: framework isolation issues, OSGI complexity
+
+**JIT Compilation:**
+- Bytecode được interpret lần đầu → chậm
+- HotSpot: profiling xác định "hot" methods (chạy >10K lần)
+- C1 (Client Compiler): compile nhanh, ít optimization → latency
+- C2 (Server Compiler): compile chậm hơn, heavy optimization → throughput
+  Inlining: copy body của method nhỏ vào caller → eliminate call overhead
+  Escape analysis: object không escape method → allocate on stack, không heap → no GC
+  Loop unrolling, vectorization (SIMD instructions)
+
+**JVM Startup sequence:**
+```
+java -jar app.jar
+→ OS exec() JVM binary
+→ JVM parse command line (-Xmx, -XX flags)
+→ Initialize HotSpot VM
+→ Create main thread
+→ Bootstrap ClassLoader load java.lang.*
+→ Initialize system properties
+→ Load main class
+→ Call main(String[] args)
+```
+
+**-Xmx vs -Xms:**
+- -Xms: initial heap size (JVM reserve this từ OS ngay khi start)
+- -Xmx: max heap size (JVM expand heap up to this on demand)
+- Production: set -Xms = -Xmx → avoid heap expansion pauses → predictable behavior
+- Container: -Xmx phải nhỏ hơn container memory limit → tránh OOMKill
+
+**JVM Garbage Collectors:**
+- Serial GC: single thread, stop-the-world → chỉ dùng cho small heaps
+- Parallel GC (default Java 8): parallel threads cho minor GC, STW cho major
+- G1 GC (default Java 9+): region-based, concurrent marking, predictable pause
+- ZGC (Java 15+ production): concurrent, pause <1ms regardless heap size
+  Cơ chế: load barriers thay vì write barriers → mark objects on access
+  Colored pointers: 4 bits trong 64-bit pointer encode GC metadata
+- Shenandoah: similar to ZGC, Red Hat's contribution
+
+commit: `book(07): jvm internals — class loading, classloaders, JIT, startup, GC algorithms`
+
+---
+
+### Chapter 08 — Java Memory Model
+**Branch:** `book/08-java-memory-model`
+**File:** `book/PART-2-JAVA/08-java-memory-model.md`
+
+Nội dung:
+
+**Tại sao cần Java Memory Model:**
+- CPU caches: L1 (per core, ~32KB), L2 (per core, ~256KB), L3 (shared, ~8MB)
+- Mỗi core có cache riêng → write của core A không visible ngay với core B
+- CPU reorder instructions for performance
+- JIT compiler reorder operations
+- Kết quả: code trông "sequential" nhưng thực tế không guaranteed sequential
+
+**Happens-Before relationship:**
+- Nếu A happens-before B: mọi write của A visible với B
+- Các rules tạo happens-before:
+  - Program order: trong cùng 1 thread, statement A trước B → A HB B
+  - Monitor lock: unlock(m) HB lock(m) by any thread
+  - volatile write: write to volatile field HB subsequent read of same field
+  - Thread start: Thread.start() HB first action in started thread
+  - Thread join: last action in thread HB Thread.join() returns
+
+**volatile:**
+```java
+// Không volatile — có thể loop mãi vì running cached trong register
+boolean running = true;
+// Thread 1: running = false;  → Thread 2 có thể không thấy!
+
+// volatile: write visible ngay cho tất cả threads
+volatile boolean running = true;
+```
+volatile đảm bảo: visibility + no reordering (nhưng KHÔNG atomicity)
+`volatile long counter++` vẫn có race condition (read-modify-write không atomic)
+
+**synchronized:**
+```java
+synchronized(lock) {
+    // critical section
+}
+// Compile thành: MONITORENTER → code → MONITOREXIT
+// JVM: object header có 2 bits "mark word" cho lock state
+```
+Biased locking → Lightweight (CAS spin) → Heavyweight (OS mutex)
+Java 21: virtual threads + synchronized có thể pin virtual thread → performance problem
+
+**AtomicInteger và CAS:**
+```java
+AtomicInteger counter = new AtomicInteger(0);
+counter.incrementAndGet();
+// → CPU instruction: LOCK XADD (atomic add on x86)
+// CAS (Compare-And-Swap): LOCK CMPXCHG
+// Hardware-level atomic → no OS lock → fast
+```
+
+**Double-checked locking (classic Java puzzle):**
+```java
+// BROKEN trước Java 5
+if (instance == null) {
+    synchronized(this) {
+        if (instance == null)
+            instance = new Singleton(); // object creation là 3 steps:
+            // 1. allocate memory
+            // 2. initialize object
+            // 3. assign reference
+            // CPU có thể reorder 2 và 3 → another thread thấy non-null
+            // reference nhưng object chưa initialized
+    }
+}
+
+// FIXED: volatile prevents reordering
+private volatile Singleton instance;
+```
+
+commit: `book(08): java memory model — CPU cache, happens-before, volatile, synchronized, CAS`
+
+---
+
+### Chapter 09 — Java Concurrency
+**Branch:** `book/09-java-concurrency`
+**File:** `book/PART-2-JAVA/09-java-concurrency.md`
+
+Nội dung:
+
+**Thread lifecycle:**
+```
+NEW → RUNNABLE → (BLOCKED | WAITING | TIMED_WAITING) → TERMINATED
+```
+- BLOCKED: đang chờ acquire synchronized lock
+- WAITING: Object.wait(), Thread.join(), LockSupport.park()
+- TIMED_WAITING: sleep(ms), wait(ms), join(ms)
+
+**ThreadPoolExecutor:**
+```java
+new ThreadPoolExecutor(
+    corePoolSize,        // threads luôn alive
+    maximumPoolSize,     // max threads khi queue đầy
+    keepAliveTime,       // idle thread timeout
+    workQueue,           // LinkedBlockingQueue, SynchronousQueue, ArrayBlockingQueue
+    rejectedHandler      // AbortPolicy, CallerRunsPolicy, DiscardPolicy
+)
+```
+Tại sao không dùng Executors.newFixedThreadPool():
+- LinkedBlockingQueue unbounded → memory leak khi tasks pile up
+- Production: dùng bounded queue + explicit rejection policy
+
+**CompletableFuture — async composition:**
+```java
+CompletableFuture<User> user = fetchUser(id);
+CompletableFuture<Order> order = fetchOrder(id);
+
+CompletableFuture.allOf(user, order)
+    .thenApply(v -> buildResponse(user.join(), order.join()))
+    .exceptionally(e -> fallbackResponse());
+```
+Vấn đề: callback hell khi chain nhiều → Project Loom giải quyết bằng virtual threads
+
+**Virtual Threads (Java 21):**
+```java
+// Old: 1 OS thread per request
+Thread.ofPlatform().start(() -> handleRequest());
+
+// New: virtual thread — ~1KB overhead, không pin OS thread khi blocking
+Thread.ofVirtual().start(() -> handleRequest());
+
+// Với Executors
+Executors.newVirtualThreadPerTaskExecutor()
+```
+Cơ chế: Continuation (coroutine) implementation trong JVM
+Khi virtual thread block: JVM unmount từ carrier (OS) thread → carrier thread free
+Khi I/O complete: JVM remount virtual thread vào available carrier thread
+
+commit: `book(09): java concurrency — thread lifecycle, threadpool, completablefuture, virtual threads`
+
+---
+
+### Chapter 10 — Java Project Structure
+**Branch:** `book/10-java-project-structure`
+**File:** `book/PART-2-JAVA/10-java-project-structure.md`
+
+Nội dung:
+
+**Tại sao Maven/Gradle tồn tại:**
+- 2000: Ant — XML build scripts, không có dependency management
+- 2004: Maven — convention over configuration, central repository, dependency resolution
+- 2012: Gradle — Groovy/Kotlin DSL, incremental builds, Android official
+
+**Maven directory layout (Convention):**
+```
+my-project/
+├── pom.xml
+└── src/
+    ├── main/
+    │   ├── java/com/example/   ← source code
+    │   └── resources/          ← config files, templates
+    └── test/
+        ├── java/com/example/   ← test code
+        └── resources/          ← test config
+```
+Tại sao convention: không cần config nếu follow convention → zero-config builds
+
+**pom.xml — bản chất:**
+```xml
+<project>
+  <groupId>com.example</groupId>     ← namespace (thường là reversed domain)
+  <artifactId>my-service</artifactId> ← project name
+  <version>1.0.0-SNAPSHOT</version>  ← SNAPSHOT = dev version, không stable
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+      <!-- version từ parent BOM (Bill of Materials) -->
+    </dependency>
+  </dependencies>
+</project>
+```
+
+**Classpath — tại sao Java cần nó:**
+- JVM không biết tìm class ở đâu → cần classpath: danh sách directories và JARs
+- java -cp "/app/classes:/app/lib/*" com.example.Main
+- JAR = ZIP file chứa .class files + MANIFEST.MF
+- Fat JAR (uber JAR): tất cả dependencies gom vào 1 JAR → dễ deploy
+  Spring Boot Maven Plugin tạo fat JAR với nested JARs (không unpack)
+
+**Entry point của một Spring Boot app:**
+```java
+@SpringBootApplication
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}
+```
+Thực sự xảy ra khi `java -jar app.jar`:
+```
+1. JVM start, load JarLauncher (từ MANIFEST.MF Main-Class)
+2. JarLauncher setup classloader cho nested JARs
+3. Load Application class
+4. main() → SpringApplication.run()
+5. Create ApplicationContext (IoC container)
+6. Scan @Component, @Service, @Repository, @Controller
+7. Create beans, inject dependencies
+8. Run ApplicationContext.refresh()
+9. Start embedded Tomcat/Netty
+10. Application ready
+```
+
+**package structure patterns:**
+```
+com.example.myapp/
+├── MyAppApplication.java
+├── controller/          ← HTTP layer
+├── service/             ← Business logic
+├── repository/          ← Data access
+├── model/               ← Domain objects
+│   ├── entity/          ← JPA entities
+│   └── dto/             ← Data Transfer Objects
+└── config/              ← Configuration beans
+```
+Tại sao tách layers: Separation of Concerns, testability, replaceability
+
+**Dependency Injection — tại sao IoC:**
+- Không DI: `new UserService(new UserRepository(new DataSource(...)))` — hard coupling
+- DI: khai báo dependencies, framework inject → loose coupling, mockable in tests
+- Spring Bean lifecycle: instantiation → populate properties → init callbacks → ready → destroy callbacks
+
+commit: `book(10): java project structure — maven, classpath, JAR, spring boot startup, DI`
+
+---
+
+### Chapter 11 — Spring Boot Internals
+**Branch:** `book/11-spring-boot`
+**File:** `book/PART-2-JAVA/11-spring-boot-internals.md`
+
+Nội dung:
+
+**Lịch sử Spring:**
+- 2002: Rod Johnson viết "Expert One-on-One J2EE Design and Development"
+- Kết luận: J2EE (EJB) quá phức tạp, cần simpler alternative
+- 2004: Spring Framework 1.0 — lightweight, POJO-based, XML config
+- 2014: Spring Boot — auto-configuration, embedded server, opinionated defaults
+
+**@SpringBootApplication là gì:**
+```java
+@SpringBootApplication
+// = @Configuration + @EnableAutoConfiguration + @ComponentScan
+
+@Configuration      // Đây là source of bean definitions
+@EnableAutoConfiguration  // Kích hoạt auto-config
+@ComponentScan      // Scan package này và subpackages cho @Component
+```
+
+**Auto-configuration mechanism:**
+```
+META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+→ List of AutoConfiguration classes
+
+Mỗi class có điều kiện:
+@ConditionalOnClass(DataSource.class)   // chỉ apply nếu DataSource trên classpath
+@ConditionalOnMissingBean(DataSource.class)  // chỉ apply nếu user chưa define bean
+
+→ Nếu bạn add spring-boot-starter-data-jpa:
+   → HibernateJpaAutoConfiguration được load
+   → Tự tạo EntityManagerFactory, TransactionManager
+   → Bạn không cần config gì
+```
+
+**ApplicationContext — IoC container:**
+```
+BeanFactory (cơ bản: lazy init, getBean())
+  └── ApplicationContext (hơn: eager init, events, i18n, AOP)
+        └── AnnotationConfigApplicationContext (annotation-based)
+              └── AnnotationConfigServletWebServerApplicationContext (web)
+```
+
+**Bean lifecycle:**
+```
+1. Instantiation (constructor)
+2. Dependency injection (@Autowired fields, setter injection)
+3. @PostConstruct method
+4. Bean ready for use
+5. @PreDestroy method (on context close)
+6. Destruction
+```
+
+**AOP (Aspect-Oriented Programming):**
+- @Transactional là AOP: Spring wrap bean trong proxy
+- Proxy intercept method call → begin transaction → call actual method → commit/rollback
+- Tại sao self-invocation không work với @Transactional:
+  ```java
+  // Trong cùng class, this.methodA() gọi methodB()
+  // → gọi trực tiếp, không qua proxy → @Transactional trên methodB() bị ignore
+  ```
+
+**Embedded Tomcat vs Netty:**
+- Spring MVC + Tomcat: servlet-based, blocking, 1 thread per request
+- Spring WebFlux + Netty: reactive, non-blocking, event loop
+- Không thể mix: chọn 1 trong 2 khi bắt đầu project
+
+commit: `book(11): spring boot — auto-config, application context, bean lifecycle, AOP, embedded server`
+
+---
+
+### Chapter 12 — Spring WebFlux và Reactive Programming
+**Branch:** `book/12-spring-webflux`
+**File:** `book/PART-2-JAVA/12-spring-webflux-and-reactor.md`
+
+Nội dung:
+
+**Vấn đề với blocking model:**
+```
+Request: [Thread 1] → [query DB: BLOCKED 100ms] → [response]
+         [Thread 2] → [call API: BLOCKED 500ms] → [response]
+         [Thread N] → BLOCKED
+
+10K requests/giây × 100ms avg = 1000 threads concurrently needed
+1000 threads × 512KB stack = 512MB RAM chỉ cho thread stacks
+```
+
+**Reactive Streams specification:**
+- Publisher, Subscriber, Subscription, Processor
+- Backpressure: subscriber control how many items publisher emits
+  → tránh fast publisher overwhelm slow subscriber
+
+**Project Reactor (implementation):**
+- `Mono<T>`: 0 hoặc 1 item
+- `Flux<T>`: 0 hoặc N items
+- Lazy: không execute cho đến khi subscribe
+```java
+Mono<User> user = userRepository.findById(id)  // chưa query DB
+    .map(u -> u.withEmail(email))               // chưa transform
+    .flatMap(userRepository::save);             // chưa save
+
+// Chỉ khi subscribe (hoặc return từ controller) mới execute
+user.subscribe();
+```
+
+**Operator fusion:**
+- Reactor tối ưu operator chains tại assembly time
+- Tránh creating intermediate objects
+- ConditionalSubscriber: merge filter + map thành 1 pass
+
+**Scheduler:**
+- Schedulers.immediate(): current thread
+- Schedulers.single(): single dedicated thread
+- Schedulers.boundedElastic(): elastic thread pool cho blocking operations
+- Schedulers.parallel(): fixed thread pool (N = CPU cores) cho CPU-bound
+
+**Khi nào dùng WebFlux:**
+- ✅ I/O-bound với nhiều concurrent requests (microservices, API gateway)
+- ✅ Streaming responses (Server-Sent Events, file download)
+- ❌ CPU-bound operations (WebFlux không giúp, cần parallel computing)
+- ❌ Team mới với reactive — steep learning curve, stacktrace không readable
+- ❌ JPA/JDBC (blocking by nature) — cần R2DBC thay thế
+
+commit: `book(12): webflux — reactive streams, mono/flux, backpressure, schedulers, when to use`
+
+---
+
+### Chapter 13 — Java Build Tools
+**Branch:** `book/13-java-build`
+**File:** `book/PART-2-JAVA/13-java-build-tools.md`
+
+Nội dung:
+
+**Dependency resolution — tại sao phức tạp:**
+- A depends on B:1.0 và C:1.0
+- B:1.0 depends on D:1.0
+- C:1.0 depends on D:2.0
+- → Conflict: D:1.0 hay D:2.0? (Diamond dependency problem)
+
+Maven: nearest-wins strategy → chọn version gần nhất trong dependency tree
+Gradle: default newest → configurable
+
+**BOM (Bill of Materials):**
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-dependencies</artifactId>
+            <version>3.2.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+```
+BOM: centralized version management → tất cả Spring deps dùng cùng version
+Tại sao cần: Spring Boot 3.x yêu cầu specific versions của Hibernate, Tomcat, etc.
+
+**Gradle incremental builds:**
+- Task input/output tracking: nếu inputs không thay đổi → skip task
+- Build cache: share build results across machines (CI cache)
+- Configuration cache: cache build configuration → faster repeated builds
+- Gradle Daemon: process tồn tại giữa builds → JVM warm up → faster
+
+**Docker multi-stage builds cho Java:**
+```dockerfile
+# Stage 1: Build
+FROM eclipse-temurin:17-jdk AS builder
+WORKDIR /app
+COPY . .
+RUN ./gradlew build -x test
+
+# Stage 2: Runtime (no JDK, only JRE)
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=builder /app/build/libs/app.jar .
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+Tại sao multi-stage: final image không cần JDK, Gradle, source code → nhỏ hơn 60%
+
+commit: `book(13): java build tools — dependency resolution, BOM, gradle incremental, docker multi-stage`
+
+---
+
+### Chapter 14 — Go: Lịch sử và Triết lý
+**Branch:** `book/14-go-history`
+**File:** `book/PART-3-GO/14-go-history-and-philosophy.md`
+
+Nội dung:
+
+**2007: Google và vấn đề C++:**
+- Rob Pike, Ken Thompson (Unix/C inventor!), Robert Griesemer tại Google
+- Vấn đề: Build C++ ở Google mất 45 phút → productivity killer
+- C++ complexity: templates, header files, include guards, undefined behavior
+- Java quá verbose, GC pauses không predictable cho systems programming
+- Python/Ruby quá chậm cho server code
+
+**Câu chuyện nổi tiếng:**
+- Pike và Thompson bắt đầu design Go trong khi đợi C++ build trong Google
+- "Go was designed while waiting for a large C++ program to compile"
+
+**Triết lý thiết kế — Simplicity over cleverness:**
+- "There should be one obvious way to do it" (ngược với Python's "There should be one — and preferably only one — obvious way to do it")
+- Không có: classes, inheritance, generics (trước 1.18), exceptions, operator overloading
+- Có: interfaces (implicit), goroutines, channels, defer, multiple return values
+
+**Go vs Java — quyết định thiết kế:**
+- No inheritance: Go dùng composition (embedding) và interfaces
+  Tại sao: inheritance tạo tight coupling, fragile base class problem
+- Implicit interfaces: không cần `implements` keyword
+  Struct tự động implement interface nếu có đủ methods
+  Tại sao: loose coupling, duck typing với type safety
+- Error as values: không có exceptions
+  ```go
+  result, err := doSomething()
+  if err != nil { return nil, fmt.Errorf("doSomething: %w", err) }
+  ```
+  Tại sao: exceptions tạo hidden control flow, Go muốn explicit error handling
+  Controversy: verbose nhưng predictable
+
+**Go versioning và compatibility:**
+- Go 1 compatibility promise (2012): Go 1.x code phải compile với Go 1.y (y > x)
+- Khác Java: Go break compatibility khi cần (Go 2 vẫn là Go 1 compatible)
+- go.mod: module path + Go version + dependencies
+  Semantic versioning: module path thay đổi nếu major version > 1
+  `github.com/example/pkg/v2`
+
+**Go generics (1.18, 2022):**
+- Lâu nhất: 10+ năm debate trước khi thêm generics
+- Tại sao trễ: team không muốn thêm complexity trừ khi cực kỳ cần thiết
+- Type parameters với constraints:
+  ```go
+  func Max[T constraints.Ordered](a, b T) T {
+      if a > b { return a }
+      return b
+  }
+  ```
+
+commit: `book(14): go history — google origin, design philosophy, java comparison, generics debate`
+
+---
+
+### Chapter 15 — Go Runtime và Scheduler
+**Branch:** `book/15-go-runtime`
+**File:** `book/PART-3-GO/15-go-runtime-and-scheduler.md`
+
+Nội dung:
+
+**Go binary — không cần JVM:**
+- `go build` tạo statically-linked binary (default)
+- Không cần runtime environment — copy binary là chạy được
+- Binary include: Go runtime, GC, goroutine scheduler, standard library
+- Kích thước: ~2-10MB (nhỏ hơn JVM ~200MB)
+
+**GMP Model — scheduler của Go:**
+```
+G = Goroutine (user-space thread, ~2KB-8KB initial stack)
+M = Machine (OS thread)
+P = Processor (logical processor, số P = GOMAXPROCS = số CPU cores)
+
+Relationship:
+- P run G on M
+- M cần P để run G
+- G chạy trên P, P gắn với M
+```
+
+**Work stealing:**
+- Mỗi P có local run queue (goroutines chờ chạy)
+- Nếu P.queue rỗng → steal goroutines từ P khác (random half)
+- Tại sao stealing: load balancing tự động, không cần central scheduler
+
+**Goroutine scheduling points:**
+- Khi goroutine block (channel op, syscall, mutex): M unmount G, find another G
+- Preemption: Go 1.14+ — goroutine có thể bị preempt tại function call boundaries
+  Trước 1.14: chỉ cooperative scheduling → tight loops không preempt
+
+**Goroutine stack growth:**
+- Initial stack: 2KB-8KB (vs OS thread 1-8MB)
+- Stack grows dynamically: khi cần → allocate larger stack, copy content
+- Stack shrink: GC có thể shrink idle goroutine stacks
+- Go 1.4+: contiguous stacks (không phải segmented) → better cache locality
+
+**syscall và network I/O:**
+```
+Goroutine calls read(fd) →
+    → Go runtime: is fd non-blocking? Register with netpoller (epoll)
+    → Park goroutine (không block OS thread)
+    → OS thread (M) go find another goroutine to run
+    → epoll notify: fd ready
+    → netpoller wake goroutine
+    → Goroutine resume
+```
+Kết quả: programmer viết blocking-style, runtime xử lý async
+
+**GOMAXPROCS:**
+- Default = số CPU cores
+- Container: phải set GOMAXPROCS = container CPU limit (không phải host CPU count)
+- automaxprocs library: tự detect container CPU quota từ cgroups
+
+commit: `book(15): go runtime — GMP scheduler, work stealing, goroutine stack, netpoller, GOMAXPROCS`
+
+---
+
+### Chapter 16 — Go Memory Model
+**Branch:** `book/16-go-memory-model`
+**File:** `book/PART-3-GO/16-go-memory-model.md`
+
+Nội dung:
+
+**Go GC — Tri-color concurrent mark-and-sweep:**
+```
+White: chưa visited (garbage candidates)
+Gray:  visited nhưng references chưa scan
+Black: visited và all references scanned (live, keep)
+
+Algorithm:
+1. Stop the world (STW): scan goroutine stacks → mark roots gray (~100μs)
+2. Concurrent mark: mark black/gray concurrently với application
+3. STW: rescan stacks for writes during step 2 (~100μs)
+4. Concurrent sweep: reclaim white objects
+```
+
+**Write barriers:**
+- Vấn đề: trong concurrent mark, application có thể:
+  Black object write reference to White object
+  → White object not reachable from Gray → wrongly collected!
+- Write barrier: intercept pointer writes → maintain invariant
+  Cost: small overhead on every pointer write
+
+**Escape analysis:**
+```go
+func newUser() *User {
+    u := User{name: "alice"}  // u escapes to heap
+    return &u
+}
+
+func process() {
+    u := User{name: "bob"}  // u does NOT escape → allocated on stack
+    fmt.Println(u.name)     // → no GC pressure
+}
+```
+`go build -gcflags="-m"` → see escape analysis decisions
+
+**sync.Pool:**
+```go
+pool := sync.Pool{
+    New: func() any { return new(Buffer) },
+}
+buf := pool.Get().(*Buffer)  // reuse if available
+defer pool.Put(buf)           // return to pool
+
+// Tại sao: giảm allocation, giảm GC pressure
+// Được GC clear mỗi GC cycle → không phải unlimited cache
+```
+
+**Race detector:**
+```bash
+go run -race main.go
+# → Instrument all memory accesses
+# → Detect concurrent read/write without sync
+# Cost: 5-10× slower, 5-10× more memory → chỉ dùng trong test/development
+```
+
+commit: `book(16): go memory model — tri-color GC, write barriers, escape analysis, sync.Pool, race detector`
+
+---
+
+### Chapter 17 — Goroutines và Channels
+**Branch:** `book/17-goroutines-channels`
+**File:** `book/PART-3-GO/17-goroutines-and-channels.md`
+
+Nội dung:
+
+**Channel internals:**
+```go
+ch := make(chan int, 3)  // buffered channel, capacity=3
+```
+Channel là: circular buffer + mutex + 2 goroutine queues (senders, receivers)
+
+```
+Unbuffered (cap=0):
+  send → block until receiver ready
+  receive → block until sender ready
+  Dùng cho: synchronization, rendez-vous
+
+Buffered (cap=N):
+  send → không block nếu buffer không đầy
+  receive → không block nếu buffer không rỗng
+  Dùng cho: decouple producer/consumer, rate limiting
+```
+
+**Select statement:**
+```go
+select {
+case msg := <-ch1:   // ready?
+case ch2 <- value:   // ready?
+case <-time.After(timeout):  // timeout
+default:             // non-blocking
+}
+// Nếu nhiều cases ready → random choice (uniform distribution)
+```
+Internals: lock tất cả channels involved → scan cases → nếu có ready → execute
+
+**Context — cancellation propagation:**
+```go
+ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+defer cancel()  // always cancel to release resources
+
+result, err := doWork(ctx)
+
+// Trong doWork:
+func doWork(ctx context.Context) (Result, error) {
+    select {
+    case result := <-compute():
+        return result, nil
+    case <-ctx.Done():
+        return Result{}, ctx.Err()  // context.DeadlineExceeded hoặc Canceled
+    }
+}
+```
+
+**Goroutine leak:**
+```go
+// LEAK: goroutine block trên channel, không ai send, không ai close
+go func() {
+    result := <-results  // block forever nếu results không được close
+    process(result)
+}()
+
+// FIX: dùng context để cancel
+go func() {
+    select {
+    case result := <-results:
+        process(result)
+    case <-ctx.Done():
+        return  // goroutine exit khi context cancel
+    }
+}()
+```
+
+**Pipeline pattern:**
+```go
+func generate(nums ...int) <-chan int {
+    out := make(chan int)
+    go func() {
+        for _, n := range nums { out <- n }
+        close(out)
+    }()
+    return out
+}
+
+func square(in <-chan int) <-chan int {
+    out := make(chan int)
+    go func() {
+        for n := range in { out <- n * n }
+        close(out)
+    }()
+    return out
+}
+
+// Compose pipeline
+c := generate(2, 3, 4)
+out := square(c)
+for n := range out { fmt.Println(n) }
+```
+
+commit: `book(17): goroutines and channels — internals, select, context, leak patterns, pipeline`
+
+---
+
+### Chapter 18 — Go Project Structure
+**Branch:** `book/18-go-project-structure`
+**File:** `book/PART-3-GO/18-go-project-structure.md`
+
+Nội dung:
+
+**go.mod — module system:**
+```
+go.mod ra đời 2018 (Go 1.11) — trước đó là GOPATH hell
+
+GOPATH era:
+  Tất cả Go code phải ở $GOPATH/src/
+  github.com/user/project → $GOPATH/src/github.com/user/project
+  Không có versioning → go get luôn lấy latest → không reproducible
+
+go.mod:
+  module github.com/user/project
+  go 1.22
+  require (
+      github.com/go-chi/chi/v5 v5.0.11
+      github.com/jackc/pgx/v5 v5.5.1
+  )
+```
+
+**go.sum — security:**
+```
+go.sum chứa hash của mỗi dependency version
+Mục đích: đảm bảo dependency không bị tamper
+GONOSUMCHECK, GONOSUMDB cho private modules
+
+Module proxy (GOPROXY):
+  Default: proxy.golang.org → cache publicly available modules
+  Tại sao: nếu GitHub down → go get vẫn work (từ proxy cache)
+  Private modules: cần GOPROXY=off hoặc private proxy
+```
+
+**Standard project layout (không official, nhưng phổ biến):**
+```
+my-service/
+├── cmd/
+│   └── server/
+│       └── main.go      ← entry point
+├── internal/            ← không thể import từ bên ngoài module
+│   ├── handler/
+│   ├── service/
+│   ├── store/
+│   └── model/
+├── pkg/                 ← có thể import từ bên ngoài (public API)
+├── migrations/
+├── configs/
+└── scripts/
+```
+
+**internal/ package — Go's encapsulation:**
+```go
+// internal/ = Go compiler enforced: chỉ code trong cùng module mới import được
+// Không phải convention — compiler enforcement
+
+// github.com/user/project/internal/store
+// Chỉ code trong github.com/user/project có thể import internal/store
+// External code → compile error
+```
+
+**Entry point — main() trong Go:**
+```go
+package main  // chỉ package main mới có thể có main()
+
+func main() {
+    // Đây là OS thread, bukan goroutine
+    // Khi main() return → tất cả goroutines bị kill ngay
+    // Tại sao: Go không chờ goroutines nếu main exit
+
+    // Pattern: chờ signal để graceful shutdown
+    ctx, stop := signal.NotifyContext(context.Background(),
+        os.Interrupt, syscall.SIGTERM)
+    defer stop()
+
+    // Start server trong goroutine
+    go server.Start()
+
+    // Block until signal
+    <-ctx.Done()
+
+    // Graceful shutdown
+    shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+    defer cancel()
+    server.Shutdown(shutdownCtx)
+}
+```
+
+**init() function:**
+```go
+// Chạy trước main(), sau package-level variable initialization
+// Thứ tự: import packages → init() của packages → init() của main → main()
+// Có thể có nhiều init() trong cùng file/package
+// Dùng cho: register drivers, setup global state
+// Tránh: logic phức tạp trong init() → hard to test, hidden side effects
+```
+
+commit: `book(18): go project structure — go.mod, go.sum, internal packages, entry point, init()`
+
+---
+
+### Chapter 20 — Tại sao Message Queues tồn tại
+**Branch:** `book/20-why-message-queues`
+**File:** `book/PART-4-MESSAGING/20-why-message-queues-exist.md`
+
+Nội dung:
+
+**Vấn đề trước khi có message queues:**
+```
+Service A → HTTP call → Service B
+
+Vấn đề 1: Temporal coupling
+  Service B down → Service A fail → cascade failure
+
+Vấn đề 2: Rate mismatch
+  A gửi 10K req/giây, B xử lý 1K req/giây → B overload
+
+Vấn đề 3: Fan-out
+  A cần notify 10 services → 10 HTTP calls → latency tăng 10×
+
+Vấn đề 4: Retry logic
+  Mỗi service phải tự implement retry, exponential backoff, dead letter queue
+```
+
+**Message Queue giải quyết:**
+```
+Service A → Queue → Service B, C, D, ...
+
+Decoupling: A không cần biết B tồn tại
+Buffering: A gửi nhanh, B xử lý chậm → queue absorb spike
+Fan-out: queue deliver tới nhiều consumers
+Retry: queue infrastructure handle retry, DLQ
+```
+
+**Tại sao không dùng DB như queue:**
+```sql
+-- Anti-pattern: table như queue
+INSERT INTO jobs (payload, status) VALUES (?, 'pending');
+-- Consumer: SELECT * FROM jobs WHERE status = 'pending' LIMIT 1 FOR UPDATE SKIP LOCKED;
+-- → Works! Nhưng:
+-- SKIP LOCKED: PostgreSQL 9.5+, không portable
+-- Performance: index scan, lock contention khi nhiều consumers
+-- No partitioning, no ordering guarantee across consumers
+-- No built-in TTL, backpressure, consumer group semantics
+```
+Dùng DB as queue: OK cho <100 TPS, fail >1K TPS.
+
+**At-least-once vs Exactly-once:**
+- At-least-once: message có thể delivered nhiều lần → consumer phải idempotent
+- At-most-once: message có thể mất → không dùng cho critical paths
+- Exactly-once: exactly 1 lần → extremely expensive (distributed transaction)
+  Kafka: exactly-once possible nhưng ~30% throughput cost
+
+**Dead Letter Queue:**
+```
+Message fail 3 lần → move to DLQ
+DLQ: manual inspection, replay, alert
+Tại sao quan trọng: không mất messages, có thể debug failures
+```
+
+commit: `book(20): why message queues exist — coupling, rate mismatch, at-least-once, DLQ`
+
+---
+
+### Chapter 21 — Kafka: Lịch sử và Thiết kế
+**Branch:** `book/21-kafka-history`
+**File:** `book/PART-4-MESSAGING/21-kafka-history-and-design.md`
+
+Nội dung:
+
+**2010: LinkedIn và vấn đề activity stream:**
+- Jay Kreps, Neha Narkhede, Jun Rao tại LinkedIn
+- Vấn đề: 175 activity events/giây, nhiều consumers, phức tạp routing
+- ActiveMQ: message broker truyền thống → push-based, broker track consumer state
+  Bottleneck: broker phải track tất cả messages, tất cả consumers
+- Giải pháp: log-based messaging
+
+**Kafka's key insight: Log, không phải Queue:**
+```
+Traditional Queue:           Kafka Log:
+Producer → [Queue] → Consumer    Producer → [Log (append-only)] ← Consumer (pull)
+Message deleted after consumed   Message retained for 7 days (configurable)
+Broker track consumption         Consumer track own offset
+```
+
+**Tại sao log-based thắng:**
+1. **Replay**: Consumer có thể đọc lại từ bất kỳ offset → debug, reprocessing
+2. **Multiple consumers**: nhiều consumer groups đọc cùng data độc lập
+3. **Broker đơn giản hơn**: không track consumer state → stateless broker
+4. **Performance**: append-only write → sequential disk I/O → fast (disk sequential > RAM random)
+
+**Kafka vs RabbitMQ:**
+```
+RabbitMQ (AMQP):            Kafka:
+Push-based                   Pull-based
+Broker routes messages       Consumer choose what to read
+Message deleted after ACK    Message retained (configurable)
+Complex routing (exchanges)  Simple partition-based routing
+~50K msg/sec per node        ~1M msg/sec per node
+Strong for task queues       Strong for event streaming
+```
+
+**Kafka's design decisions:**
+- **Sequential disk I/O**: Kafka ghi log sequentially → disk throughput tương đương RAM
+  Random disk I/O: ~100 seeks/giây (HDD)
+  Sequential disk I/O: ~600 MB/giây → Kafka exploit điều này
+- **Page cache**: Kafka dùng OS page cache, không maintain in-process cache
+  Tại sao: OS page cache tốt hơn JVM heap (no GC), shared với consumer reads (zero-copy)
+- **Zero-copy**: sendfile() syscall → data từ page cache → network card, không qua userspace
+  Giảm CPU usage cho read path 60%+
+
+commit: `book(21): kafka history — linkedin origin, log vs queue, rabbit comparison, design decisions`
+
+---
+
+### Chapter 22 — Kafka Internals
+**Branch:** `book/22-kafka-internals`
+**File:** `book/PART-4-MESSAGING/22-kafka-internals.md`
+
+Nội dung:
+
+**Topic → Partition → Segment:**
+```
+Topic "raw-events":
+  Partition 0: [segment.0.log] [segment.100M.log] [segment.200M.log (active)]
+  Partition 1: [segment.0.log] [segment.150M.log (active)]
+  ...
+  Partition 11: [segment.0.log (active)]
+
+Segment = actual file trên disk:
+  .log: message data
+  .index: sparse index (offset → file position)
+  .timeindex: time → offset index
+```
+
+**Offset — con số quan trọng nhất:**
+```
+Offset = vị trí của message trong partition (bắt đầu từ 0)
+Consumer commit offset → "Tôi đã xử lý đến đây"
+Consumer restart → resume từ committed offset
+
+__consumer_offsets topic: Kafka internal topic lưu offset
+Consumer group: nhiều consumers cùng group → share partitions
+```
+
+**Replication:**
+```
+Topic: replication-factor=3
+  Leader: handle all reads and writes
+  Follower 1, 2: replicate từ leader
+
+ISR (In-Sync Replicas): followers đang theo kịp leader
+  Follower lag > replica.lag.time.max.ms → removed from ISR
+
+Producer: acks=all → chờ tất cả ISR confirm → durability cao nhất
+Producer: acks=1 → chỉ leader confirm → throughput cao hơn, có thể mất data
+Producer: acks=0 → fire-and-forget → maximum throughput, có thể mất data
+```
+
+**Controller (KRaft mode, Kafka 3.x):**
+```
+Trước KRaft: ZooKeeper quản lý cluster metadata
+  ZooKeeper: distributed coordination service
+  Vấn đề: 2 systems để operate (Kafka + ZooKeeper), split-brain risk
+
+KRaft (Kafka Raft, 2022):
+  Kafka tự quản lý metadata via Raft consensus
+  Loại bỏ ZooKeeper dependency
+  Raft: leader election + log replication protocol
+  Faster controller failover: 100ms vs minutes với ZooKeeper
+```
+
+**Consumer Group Rebalancing:**
+```
+Event: new consumer join/leave/crash → trigger rebalance
+Eager rebalance (default): tất cả consumers stop → reassign all partitions → resume
+  Problem: stop-the-world → processing pause seconds
+
+Cooperative rebalance (Kafka 2.4+, incremental):
+  Only reassign partitions that need to move
+  Other partitions continue processing during rebalance
+  → Minimize downtime
+```
+
+**Log Compaction:**
+```
+Normal retention: delete messages older than 7 days
+Log compaction: keep latest value per key, delete older values
+
+Use case: changelog topics (Kafka Streams state store)
+  Key = entity_id
+  Only latest state needed
+  Compaction = free up disk while preserving latest state
+```
+
+commit: `book(22): kafka internals — segments, offsets, replication, ISR, KRaft, rebalancing, compaction`
+
+---
+
+### Chapter 26 — PostgreSQL Internals
+**Branch:** `book/26-postgresql-internals`
+**File:** `book/PART-5-STORAGE/26-postgresql-internals.md`
+
+Nội dung:
+
+**Lịch sử:**
+- 1973: Ingres tại UC Berkeley (Michael Stonebraker)
+- 1986: POSTGRES (Post-Ingres) — object-relational, extensible types
+- 1996: PostgreSQL (cộng đồng fork, thêm SQL compliance)
+- 2000s: MySQL phổ biến hơn (đơn giản, web startup friendly)
+- 2010s: PostgreSQL bắt kịp: JSONB, full-text search, PostGIS, window functions
+- Hiện tại: "world's most advanced open source database"
+
+**Process model (khác MySQL thread model):**
+```
+PostgreSQL:
+  postmaster (master process)
+    ├── backend process (1 per connection)  ← fork() per connection
+    ├── background workers
+    │   ├── WAL writer
+    │   ├── checkpointer
+    │   ├── autovacuum launcher
+    │   └── stats collector
+
+Tại sao process (không thread)?
+  Isolation: buggy query không crash toàn bộ server
+  Memory: mỗi backend có private memory (work_mem)
+  Security: OS-level isolation
+
+Cost: fork() overhead → connection pooling (PgBouncer) là bắt buộc cho production
+max_connections thường 100-200 → PgBouncer pool 1000+ app connections → 20 PG connections
+```
+
+**Shared Buffer Pool:**
+```
+shared_buffers (default 128MB, production: 25% RAM):
+  Page cache trong PostgreSQL process
+  Pages = 8KB blocks (pages từ table/index files)
+
+Read path:
+  1. Check shared_buffers → hit? return
+  2. Check OS page cache → hit? copy to shared_buffers, return
+  3. Disk read → OS page cache → shared_buffers → return
+
+Write path:
+  Write to shared_buffers (dirty page)
+  Background writer → flush to disk periodically
+  Checkpoint → flush ALL dirty pages → guarantee durability point
+```
+
+**WAL (Write-Ahead Log):**
+```
+Bất kỳ change nào phải được ghi vào WAL TRƯỚC KHI ghi vào actual data files
+
+Tại sao WAL:
+  Crash recovery: sau crash, replay WAL từ last checkpoint → consistent state
+  Replication: streaming replication = stream WAL records to followers
+  Point-in-time recovery: replay WAL đến specific timestamp
+
+WAL record = (LSN, operation, before-image, after-image)
+LSN = Log Sequence Number (monotonically increasing, globally unique)
+```
+
+**Index types:**
+```
+B-tree (default): balanced tree, O(log N) search
+  Good for: equality (=), range (BETWEEN, <, >), ORDER BY
+  Not good for: full-text search, geometric data, JSON
+
+Hash index: O(1) equality lookup
+  Only for: equality (=)
+  Problem: không WAL-logged trước PostgreSQL 10 → không crash-safe
+
+GiST (Generalized Search Tree): framework cho custom access methods
+  Used by: PostGIS (spatial), full-text search (tsvector)
+
+GIN (Generalized Inverted Index): index nhiều values per row
+  Used by: JSONB, arrays, full-text search
+  Good for: @> (contains), full-text (@@)
+
+BRIN (Block Range Index): summarize ranges of blocks
+  Good for: large tables with natural ordering (timestamp)
+  Tiny size: 1000× smaller than B-tree
+```
+
+**VACUUM và bloat:**
+```
+UPDATE không overwrite in-place → tạo new version (tuple), mark old as dead
+DELETE mark tuple as dead, không xóa ngay
+
+Bloat: table/index chứa nhiều dead tuples → scan chậm, disk wasted
+
+VACUUM: reclaim dead tuples
+  Regular VACUUM: mark space as reusable (không trả OS)
+  VACUUM FULL: lock table, compact, trả space về OS
+
+autovacuum: background process tự chạy VACUUM
+  Trigger: autovacuum_vacuum_scale_factor = 20% dead tuples → vacuum
+  Production tuning: lower threshold for high-write tables
+```
+
+commit: `book(26): postgresql internals — process model, shared buffers, WAL, index types, VACUUM`
+
+---
+
+### Chapter 28 — Redis: Lịch sử và Thiết kế
+**Branch:** `book/28-redis-history`
+**File:** `book/PART-5-STORAGE/28-redis-history-and-design.md`
+
+Nội dung:
+
+**2009: Salvatore Sanfilippo và LLOOGG:**
+- Italian developer, building real-time web analytics
+- MySQL không đủ nhanh cho high-frequency counter updates
+- Viết Redis (Remote Dictionary Server) để solve specific problem
+- Open source → cộng đồng adopt rộng rãi
+
+**Redis's key insight: RAM is the primary store:**
+```
+Truyền thống: disk = primary, RAM = cache
+Redis: RAM = primary, disk = backup (persistence là optional)
+
+Tại sao fast:
+  All data in RAM → no disk I/O for reads
+  Single-threaded event loop → no lock overhead
+  Simple data structures → O(1) hoặc O(log N) operations
+```
+
+**Single-threaded architecture:**
+```
+1 main thread xử lý tất cả commands:
+  accept connection → read command → execute → send response → next command
+
+Tại sao single-threaded:
+  Không có lock contention (chỉ 1 thread access data)
+  Simpler code, fewer bugs
+  Redis bottleneck thường là network, không phải CPU
+
+Redis 6.0+: I/O threading (đọc/ghi network song song)
+  Main thread vẫn single cho command processing
+  Multiple threads cho network I/O → better throughput
+```
+
+**Persistence options:**
+```
+RDB (Redis Database Snapshot):
+  Periodic snapshot toàn bộ dataset ra disk
+  Compact binary format
+  Fast restore sau restart
+  Mất data: từ last snapshot đến crash (5-15 phút)
+
+AOF (Append-Only File):
+  Ghi mỗi write command vào log
+  Recovery: replay AOF file
+  Mất data: configurable (everysec = tối đa 1 giây)
+  Slow restore (replay all commands)
+  AOF rewrite: compact AOF bằng cách snapshot current state
+
+Hybrid (Redis 4.0+):
+  RDB snapshot + AOF từ snapshot point
+  Fast restore + minimal data loss
+  Recommendation cho production
+```
+
+**Redis Cluster:**
+```
+Hash slots: 16384 slots, distributed across nodes
+Key → CRC16(key) % 16384 → slot → node
+
+3 masters (minimum):
+  Master 1: slots 0-5460
+  Master 2: slots 5461-10922
+  Master 3: slots 10923-16383
+
+Each master has replicas for HA
+Client: Redis Cluster client redirect to correct node
+  MOVED error: "key is on this other node"
+  ASK error: during resharding
+```
+
+commit: `book(28): redis history — origin, single-threaded design, persistence RDB/AOF, cluster`
+
+---
+
+### Chapter 31 — Docker và Containers
+**Branch:** `book/31-docker-containers`
+**File:** `book/PART-6-INFRASTRUCTURE/31-docker-and-containers.md`
+
+Nội dung:
+
+**Trước Docker — "works on my machine":**
+```
+2000s: deploy = copy files to server, hope dependencies match
+VMs: full OS per application → 5-10GB per app, 1-2 min boot time
+Configuration drift: servers diverge over time → "snowflake servers"
+```
+
+**2013: Solomon Hykes tại dotCloud:**
+- Docker = Linux container technology + simple UX
+- "Build once, run anywhere" (Java "WORA" nhưng cho infrastructure)
+- Key innovation: Dockerfile (reproducible build) + registry (distribution)
+- DockerCon 2013 demo: 5 phút → viral trong dev community
+
+**Containers không phải VMs:**
+```
+VM:
+  Guest OS: full kernel, 1-2GB
+  Hypervisor: hardware virtualization
+  Isolation: hardware-level
+  Boot: 1-2 minutes
+  Overhead: ~20% CPU, 1-2GB RAM per VM
+
+Container:
+  Shared host kernel (no guest OS)
+  namespaces + cgroups: OS-level isolation
+  Isolation: process-level
+  Start: <1 second
+  Overhead: ~1-5% CPU, ~10MB RAM per container
+```
+
+**Linux Namespaces — isolation mechanism:**
+```
+pid namespace:  process thấy chỉ processes trong namespace của nó
+net namespace:  isolated network stack (interfaces, routes, iptables)
+mnt namespace:  isolated filesystem view
+uts namespace:  isolated hostname
+ipc namespace:  isolated IPC (pipes, semaphores)
+user namespace: isolated user IDs (container root ≠ host root)
+cgroup namespace: isolated cgroup hierarchy (since Linux 4.6)
+```
+
+**cgroups — resource limits:**
+```
+cgroup v1 (legacy):
+  /sys/fs/cgroup/memory/mycontainer/memory.limit_in_bytes = 512MB
+  /sys/fs/cgroup/cpu/mycontainer/cpu.shares = 512  (relative weight)
+
+cgroup v2 (unified hierarchy, modern):
+  /sys/fs/cgroup/mycontainer/memory.max = 536870912
+  /sys/fs/cgroup/mycontainer/cpu.weight = 50
+
+Docker dùng cgroups để:
+  Limit memory: OOMKill container thay vì host
+  Limit CPU: prevent one container starve others
+  Limit disk I/O: blkio controller
+```
+
+**Union filesystem (OverlayFS):**
+```
+Docker image = layers (read-only)
+Container = image layers + writable layer on top
+
+Layer 1 (Ubuntu base):    /bin, /lib, /usr...
+Layer 2 (Java install):   /usr/lib/jvm/...
+Layer 3 (App JAR):        /app/app.jar
+Writable layer:           /tmp, logs, etc.
+
+OverlayFS:
+  lowerdir = image layers (stacked)
+  upperdir = writable layer
+  merged = union view
+
+Tại sao layers:
+  Share: ubuntu layer dùng chung giữa nhiều images → tiết kiệm disk
+  Cache: docker build cache → nếu layer không thay đổi → reuse
+  Distribution: chỉ push/pull changed layers
+```
+
+**Dockerfile best practices và tại sao:**
+```dockerfile
+# Tại sao: non-root user → security
+RUN adduser --system --uid 1001 appuser
+
+# Tại sao: copy dependencies trước source code
+# → Docker cache: dependencies thay đổi ít hơn source
+COPY pom.xml .
+RUN mvn dependency:go-offline  # cache this layer
+COPY src/ src/
+RUN mvn package
+
+# Tại sao: multi-stage
+FROM eclipse-temurin:17-jre AS runtime  # chỉ JRE, không JDK
+# JDK = JRE + compiler + tools = 500MB
+# JRE = runtime only = 200MB
+# distroless = no shell, no package manager = 100MB
+
+# Tại sao: ENTRYPOINT vs CMD
+ENTRYPOINT ["java"]  # không override dễ dàng
+CMD ["-jar", "app.jar"]  # override được: docker run img -jar other.jar
+```
+
+commit: `book(31): docker containers — VM vs container, namespaces, cgroups, overlayfs, dockerfile`
+
+---
+
+### Chapter 33 — Kubernetes Architecture
+**Branch:** `book/33-kubernetes`
+**File:** `book/PART-6-INFRASTRUCTURE/33-kubernetes-architecture.md`
+
+Nội dung:
+
+**2014: Google Borg → Kubernetes:**
+- Google chạy Borg (internal cluster manager) từ 2003
+- 2014: open source Kubernetes (k8s = k[ubernete]s, 8 letters)
+- Borg lessons: container scheduling, health checking, resource management
+- 2016: Cloud Native Computing Foundation (CNCF)
+
+**Tại sao Kubernetes tồn tại:**
+```
+Vấn đề khi chạy containers ở scale:
+  - Scheduler: container nào chạy trên server nào?
+  - Health: container crash → tự restart ở đâu?
+  - Networking: containers communicate thế nào (dynamic IPs)?
+  - Storage: stateful containers cần persistent volumes
+  - Scaling: tăng/giảm replicas tự động
+  - Rolling deploy: update không downtime
+
+K8s giải quyết tất cả những điều này.
+```
+
+**Control Plane:**
+```
+kube-apiserver:
+  RESTful API server — mọi interaction qua đây
+  Stateless → dễ scale horizontally
+  Authentication + Authorization (RBAC)
+
+etcd:
+  Distributed key-value store (Raft consensus)
+  Lưu tất cả cluster state
+  "Source of truth" của K8s
+  etcd down = K8s blind (không schedule pods mới)
+
+kube-scheduler:
+  Watch for unscheduled pods → assign to nodes
+  Scoring: node với đủ resources + affinity + anti-affinity
+  Không chạy pods — chỉ decide WHERE
+
+kube-controller-manager:
+  Collection of controllers:
+  - ReplicaSet controller: maintain desired replica count
+  - Deployment controller: rolling update logic
+  - Node controller: detect/respond to node failures
+  - Service controller: manage load balancers
+
+cloud-controller-manager:
+  Interface với cloud provider APIs
+  Provision LoadBalancer, PersistentVolume, etc.
+```
+
+**Worker Node:**
+```
+kubelet:
+  Agent trên mỗi node
+  Nhận PodSpec từ API server
+  Gọi container runtime (containerd/CRI-O) để start containers
+  Report pod status về API server
+
+kube-proxy:
+  Network proxy trên mỗi node
+  Maintain iptables/ipvs rules cho Service routing
+  ClusterIP Service → iptables DNAT → pod IP
+
+Container Runtime (containerd):
+  Pull images, create/start/stop containers
+  CRI (Container Runtime Interface): K8s abstraction
+  containerd → Docker legacy (dockershim removed K8s 1.24)
+```
+
+**Pod — unit of deployment:**
+```
+Pod = 1 hoặc nhiều containers sharing:
+  - Network namespace (cùng IP, cùng localhost)
+  - IPC namespace
+  - Volumes (shared disk)
+
+Tại sao nhiều containers trong 1 pod?
+  Sidecar pattern: main app + sidecar (log collector, proxy)
+  Init containers: setup trước khi main container start
+  "Co-located processes that need to communicate via localhost"
+```
+
+**Service discovery:**
+```
+Pod IPs thay đổi khi pod restart → không reliable
+Service = stable virtual IP + DNS name
+
+ClusterIP: internal DNS → virtual IP → iptables → pod IPs
+  kube-dns resolve "my-service.namespace.svc.cluster.local"
+
+NodePort: expose service trên port của node
+LoadBalancer: cloud provider provision external load balancer
+Ingress: HTTP routing (host/path based) → services
+```
+
+commit: `book(33): kubernetes — control plane, worker node, pod, services, scheduling`
+
+---
+
+### Chapter 36 — Tại sao Distributed Systems khó
+**Branch:** `book/36-distributed-systems`
+**File:** `book/PART-7-SYNTHESIS/36-why-distributed-systems-are-hard.md`
+
+Nội dung:
+
+**Partial failures — điều không tồn tại trong single machine:**
+```
+Single machine: process chạy hoặc không chạy (binary)
+Distributed: node A gửi request, node B:
+  - Nhận và process: success
+  - Nhận nhưng crash giữa chừng: partial success
+  - Không nhận (network drop): timeout → A không biết B nhận chưa
+  - Nhận, process, response lost: B thành công nhưng A nghĩ failed
+
+→ A không thể phân biệt "B down" và "network slow"
+→ Đây là fundamental problem của distributed systems
+```
+
+**Two Generals Problem:**
+```
+Không có protocol nào đảm bảo 2 nodes đồng ý trong unreliable network
+Proof by induction: bất kỳ confirmation nào cũng cần confirmation
+→ Infinite regress
+
+Thực tế: chấp nhận uncertainty, design for it:
+  - Idempotent operations (retry an toàn)
+  - Optimistic concurrency (conflict detection)
+  - Eventual consistency (không require coordination)
+```
+
+**Clock synchronization:**
+```
+NTP: đồng bộ clock qua network, accuracy ~1-100ms
+GPS clock: accuracy ~1μs (dùng bởi Spanner, CockroachDB)
+
+Logical clocks:
+  Lamport clock: monotonically increasing, preserve happens-before
+  Vector clock: track causality per node → detect concurrent events
+
+Google Spanner's TrueTime:
+  GPS + atomic clocks → uncertainty interval [earliest, latest]
+  Commit wait: transaction wait out uncertainty before commit
+  → External consistency (serializability across datacenters)
+```
+
+**CAP Theorem:**
+```
+Consistency: every read sees most recent write
+Availability: every request receives non-error response
+Partition tolerance: system works despite network partition
+
+Proof: network partition happens → must choose C or A
+  CP: return error/timeout (sacrifice A) to ensure consistency
+  AP: return stale data (sacrifice C) to ensure availability
+  CA: impossible in presence of partitions
+
+Reality: PACELC (extension):
+  When no Partition: choose between Latency and Consistency
+  Low latency = eventual consistency
+  Strong consistency = coordination overhead = higher latency
+```
+
+**Consensus algorithms:**
+```
+Raft (2013, Diego Ongaro):
+  Leader election: term-based, majority vote
+  Log replication: leader append → replicate → commit when majority ACK
+  Safety: never two leaders same term
+
+Paxos (1989, Leslie Lamport):
+  Theoretically optimal but notoriously difficult to implement correctly
+  Most real systems use Raft (easier to understand)
+
+Raft used by: etcd (Kubernetes), CockroachDB, TiKV, Kafka KRaft
+```
+
+commit: `book(36): distributed systems — partial failures, two generals, clocks, CAP, Raft`
+
+---
+
+### Chapter 39 — The Whole Picture
+**Branch:** `book/39-the-whole-picture`
+**File:** `book/PART-7-SYNTHESIS/39-the-whole-picture.md`
+
+Nội dung:
+
+Chương tổng hợp — kết nối tất cả concepts:
+
+**Một request đi qua hệ thống — từng layer:**
+```
+Client → DNS → CDN → Nginx (Load Balancer) → Java/Go App
+  → Kafka (event buffering)
+  → Kafka Streams / Go processor (windowed aggregation)
+  → Redis (hot data)
+  → PostgreSQL (durable storage)
+
+Tại mỗi bước, giải thích:
+  - Layer này dùng syscall gì?
+  - Layer này dùng data structure gì trong memory?
+  - Failure mode của layer này là gì?
+  - Trade-off của layer này là gì?
+```
+
+**Tổng hợp trade-offs toàn bộ cuốn sách:**
+```
+Java JVM vs Go binary:
+  JVM: warm-up cần, GC tuning cần, runtime overhead
+  Go: fast startup, simpler ops, less mature ecosystem
+
+Blocking I/O vs Non-blocking:
+  Blocking: simple code, 1 thread/connection, không scale well
+  Non-blocking: complex code, event loop, scales to 10K+ connections
+
+Strong consistency vs Eventual consistency:
+  Strong: coordination overhead, higher latency, lower throughput
+  Eventual: lower latency, higher throughput, application complexity
+
+Message Queue vs Direct call:
+  Queue: decoupling, buffering, replay — overhead và complexity
+  Direct: simple, low latency — tight coupling, cascading failure
+```
+
+**Câu hỏi cuối cùng:**
+> Khi hệ thống production của bạn sập lúc 3 giờ sáng,
+> bạn cần biết tất cả những gì cuốn sách này đã viết —
+> không phải để trả lời phỏng vấn,
+> mà để fix production trước khi sếp thức dậy.
+
+commit: `book(39): the whole picture — synthesis of all concepts, full request lifecycle, trade-off summary`
+
+---
+
+## 🏷️ Branch & Commit Format
+
+```
+Branch:  book/<chapter-number>-<slug>
+Commit:  book(<number>): <tên chương ngắn gọn>
+Merge:   merge: book/<chapter-number>-<slug>
+```
+
+---
+
+## ✅ Definition of Done
+
+Cuốn sách hoàn thành khi:
+- [ ] Mỗi chapter trong danh sách có file Markdown đầy đủ
+- [ ] Mỗi chapter có đủ 6 phần: lịch sử, vấn đề, cơ chế, trade-off, entry point, kết nối
+- [ ] `git log --graph --oneline main` hiển thị rõ từng chapter là 1 branch
+- [ ] Không có chapter nào chỉ có bullet points — phải có văn xuôi, luận điểm
+
+Agent viết liên tục theo thứ tự chapter, không dừng, không hỏi.
+Ưu tiên độ sâu — nếu 1 chapter cần 10 trang, viết 10 trang.
